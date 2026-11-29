@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة متابعة الفروع والسيارات الواردة | Mohamed Fahmy Cars</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-main: #070b14;
+      --bg-grad: radial-gradient(circle at 12% 14%, rgba(239, 68, 68, 0.16), transparent 38%),
+                 radial-gradient(circle at 88% 16%, rgba(16, 185, 129, 0.13), transparent 40%),
+                 radial-gradient(circle at 50% 92%, rgba(59, 130, 246, 0.14), transparent 46%),
+                 #070b14;
+      --glass: rgba(15, 23, 42, 0.42);
+      --glass-2: rgba(23, 35, 62, 0.52);
+      --glass-menu: rgba(15, 23, 42, 0.64);
+      --glass-hover: rgba(30, 41, 59, 0.68);
+      --border: rgba(255, 255, 255, 0.13);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+      --purple: #8b5cf6;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+
+    body.light-mode {
+      --bg-main: #f1f5f9;
+      --bg-grad: radial-gradient(circle at 12% 15%, rgba(239, 68, 68, 0.07), transparent 40%),
+                 radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.07), transparent 40%),
+                 #e2e8f0;
+      --glass: rgba(255, 255, 255, 0.72);
+      --glass-2: rgba(255, 255, 255, 0.86);
+      --glass-menu: rgba(255, 255, 255, 0.94);
+      --glass-hover: rgba(241, 245, 249, 0.92);
+      --border: rgba(15, 23, 42, 0.12);
+      --border-strong: rgba(15, 23, 42, 0.20);
+      --text: #0f172a;
+      --muted: #475569;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background: var(--bg-grad);
+      color: var(--text);
+      min-height: 100vh;
+      position: relative;
+      padding-bottom: 56px;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    /* Prominent Logo Background Watermark */
+    .bg-logo-layer {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0.14;
+      z-index: 0;
+      user-select: none;
+    }
+
+    body.light-mode .bg-logo-layer {
+      opacity: 0.065;
+    }
+
+    .bg-logo-layer svg {
+      width: min(740px, 88vw);
+      filter: drop-shadow(0 8px 28px rgba(239, 68, 68, 0.14));
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 16px 20px;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mf-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      padding: 6px 13px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      flex-shrink: 0;
+    }
+
+    .mf-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #ef4444, #991b1b);
+      color: #fff;
+      font-weight: 900;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mf-name {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .mf-name strong {
+      font-size: 12px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .mf-name span {
+      font-size: 10px;
+      font-weight: 800;
+      color: #dc2626;
+      letter-spacing: 0.8px;
+    }
+
+    .title-area h1 {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .title-area p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .top-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--glass-2);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--glass-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.9), rgba(5, 150, 105, 0.9));
+      color: #fff;
+      border: 1px solid rgba(110, 231, 183, 0.35);
+    }
+
+    .btn-blue {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.9), rgba(29, 78, 216, 0.9));
+      color: #fff;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+    }
+
+    /* Sync Bar */
+    .sync-bar {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .sync-bar label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .sync-bar input[type="text"] {
+      background: rgba(2, 6, 23, 0.55);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    body.light-mode .sync-bar input[type="text"] {
+      background: rgba(255, 255, 255, 0.82);
+    }
+
+    #webAppUrl {
+      flex: 1;
+      min-width: 240px;
+      direction: ltr;
+      text-align: left;
+    }
+
+    #apiKey {
+      width: 100px;
+      direction: ltr;
+      text-align: center;
+    }
+
+    .auto-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .banner-msg {
+      background: rgba(16, 185, 129, 0.14);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      padding: 9px 16px;
+      border-radius: 11px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    body.light-mode .banner-msg {
+      color: #065f46;
+    }
+
+    .banner-msg.error {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    /* Filter Box & Glassmorphism Dropdowns */
+    .filter-box {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      position: relative;
+      z-index: 20;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .f-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+    }
+
+    .f-item label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .f-item input,
+    .f-item select {
+      background: rgba(15, 23, 42, 0.44);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      outline: none;
+      width: 100%;
+      transition: 0.2s;
+    }
+
+    .f-item select:focus,
+    .f-item input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    }
+
+    .f-item select option {
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--text);
+      padding: 8px;
+    }
+
+    /* Custom Glass Dropdown Menu (لإظهار الشفافية والباك جراوند بوضوح داخل القوائم المنسدلة) */
+    .glass-dd {
+      position: relative;
+      width: 100%;
+    }
+
+    .glass-dd-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: right;
+      transition: 0.2s;
+    }
+
+    body.light-mode .glass-dd-btn {
+      background: rgba(255, 255, 255, 0.58);
+      color: #0f172a;
+    }
+
+    .glass-dd-btn:hover,
+    .glass-dd.open .glass-dd-btn {
+      border-color: rgba(96, 165, 250, 0.7);
+      background: rgba(23, 37, 68, 0.54);
+    }
+
+    body.light-mode .glass-dd-btn:hover,
+    body.light-mode .glass-dd.open .glass-dd-btn {
+      background: rgba(255, 255, 255, 0.74);
+    }
+
+    .glass-dd-menu {
+      display: none;
+      position: fixed;
+      min-width: 210px;
+      max-height: 270px;
+      overflow-y: auto;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
+      z-index: 9999;
+    }
+
+    body.light-mode .glass-dd-menu {
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
+    }
+
+    .glass-dd.open .glass-dd-menu {
+      display: block;
+    }
+
+    .glass-dd-item {
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .glass-dd-item:hover {
+      background: rgba(59, 130, 246, 0.24);
+    }
+
+    .glass-dd-item.active {
+      background: rgba(59, 130, 246, 0.36);
+      color: #fff;
+    }
+
+    body.light-mode .glass-dd-item.active {
+      color: #0f172a;
+    }
+
+    body.light-mode .f-item input,
+    body.light-mode .f-item select {
+      background: rgba(255, 255, 255, 0.76);
+      color: #0f172a;
+    }
+
+    body.light-mode .f-item select option {
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    /* Section Divider Title */
+    .sec-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 10px;
+      padding-right: 10px;
+      border-right: 4px solid var(--blue);
+    }
+
+    .sec-title h3 {
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+
+    .sec-title span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* KPI Grids */
+    .kpi-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 1100px) {
+      .kpi-grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .kpi-grid-4 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 15px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi.hot {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: linear-gradient(145deg, rgba(120, 53, 15, 0.25), var(--glass));
+    }
+
+    .kpi-lbl {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-num {
+      font-size: 1.55rem;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .kpi-sub {
+      font-size: 0.77rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    /* Cards & Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .grid-full {
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 1024px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-head h2 {
+      font-size: 1.03rem;
+      font-weight: 800;
+    }
+
+    .card-head p {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .pill-badge {
+      background: rgba(59, 130, 246, 0.16);
+      backdrop-filter: blur(10px);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    body.light-mode .pill-badge {
+      color: #1d4ed8;
+    }
+
+    .priority-item {
+      border-radius: 11px;
+      padding: 11px 14px;
+      margin-bottom: 9px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+
+    .p-amber {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+    }
+
+    body.light-mode .p-amber { color: #92400e; }
+
+    .p-blue {
+      background: rgba(59, 130, 246, 0.12);
+      border-color: rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+    }
+
+    body.light-mode .p-blue { color: #1e40af; }
+
+    .p-purple {
+      background: rgba(139, 92, 246, 0.14);
+      border-color: rgba(139, 92, 246, 0.38);
+      color: #ddd6fe;
+    }
+
+    body.light-mode .p-purple { color: #5b21b6; }
+
+    .card-foot-note {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Tables */
+    .tbl-wrap {
+      overflow-x: auto;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.25);
+      backdrop-filter: blur(10px);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      text-align: right;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(12px);
+      color: #cbd5e1;
+      font-weight: 800;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    body.light-mode th {
+      background: rgba(226, 232, 240, 0.92);
+      color: #0f172a;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    tr.row-sold td {
+      background: rgba(16, 185, 129, 0.14);
+    }
+
+    .shared-tag {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      margin-right: 6px;
+      font-weight: 700;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .status-sold {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .status-avail {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .chart-box {
+      position: relative;
+      height: 265px;
+      width: 100%;
+    }
+
+    /* MF Reasons Grid */
+    .mf-reasons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .mf-reason-row {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 14px;
+    }
+
+    .mf-reason-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .mf-bar-bg {
+      height: 7px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mf-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ef4444, #f59e0b);
+    }
+
+    .empty-td {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Prominent Logo Background -->
+  <div class="bg-logo-layer" aria-hidden="true">
+    <svg viewBox="0 0 680 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="24" y="24" width="632" height="232" rx="44" stroke="currentColor" stroke-width="10"/>
+      <rect x="44" y="44" width="176" height="192" rx="28" fill="#ef4444" fill-opacity="0.18" stroke="#ef4444" stroke-width="6"/>
+      <text x="132" y="162" text-anchor="middle" fill="currentColor" font-family="Cairo, sans-serif" font-weight="900" font-size="88">MF</text>
+      <text x="435" y="132" text-anchor="middle" fill="currentColor" font-family="Cairo, sans-serif" font-weight="900" font-size="54" letter-spacing="2">MOHAMED</text>
+      <text x="435" y="192" text-anchor="middle" fill="#ef4444" font-family="Cairo, sans-serif" font-weight="900" font-size="38" letter-spacing="5">FAHMY CARS</text>
+    </svg>
+  </div>
+
+  <div class="wrap">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="mf-badge">
+          <div class="mf-mark">MF</div>
+          <div class="mf-name">
+            <strong>MOHAMED</strong>
+            <span>FAHMY CARS</span>
+          </div>
+        </div>
+        <div class="title-area">
+          <h1>لوحة متابعة الفروع والسيارات الواردة (تحديث مباشر + تحليلات متكاملة)</h1>
+          <p>قراءة حية لورقة "سجل الوارد اليومي" • احتساب 0.5 للمبيعات المشتركة • تحليلات الفروع ومسؤولي المبيعات والتجار</p>
+        </div>
+      </div>
+
+      <div class="top-btns">
+        <button class="btn" id="themeBtn" title="تبديل الوضع الليلي/النهاري">🌙</button>
+        <button class="btn" id="exportCsvBtn">تصدير CSV</button>
+        <button class="btn btn-green" id="addCarBtn">+ إضافة سيارة</button>
+      </div>
+    </header>
+
+    <!-- Sync Bar -->
+    <section class="sync-bar">
+      <label for="webAppUrl">رابط Web App (.../exec):</label>
+      <input
+        type="text"
+        id="webAppUrl"
+        value="https://script.google.com/macros/s/AKfycbxc7-uE_LmCpy8Hn6np0Ct0Ip4ZOt_Y0jWf3vPe5TADPw_-na5GrRFys0wlVNzf3Hir/exec"
+      />
+      <label for="apiKey">المفتاح السري:</label>
+      <input type="text" id="apiKey" value="MF2026" />
+      <button class="btn btn-blue" id="syncBtn">☁️ مزامنة فورية من الرابط</button>
+      <label class="btn" style="cursor:pointer;">
+        ↑ رفع CSV
+        <input type="file" id="csvUploadInput" accept=".csv" style="display:none;" />
+      </label>
+      <label class="auto-check">
+        <input type="checkbox" id="autoRefreshChk" checked />
+        تحديث تلقائي (30ث)
+      </label>
+    </section>
+
+    <div class="banner-msg" id="syncBanner">
+      <span id="syncBannerText">✓ جاري الاتصال بالشيت ومزامنة البيانات...</span>
+      <span id="lastSyncTime"></span>
+    </div>
+
+    <!-- Filter Box -->
+    <section class="filter-box">
+      <div class="filter-row">
+        <div class="f-item">
+          <label for="dateFrom">من تاريخ:</label>
+          <select id="dateFrom" dir="ltr"><option value="ALL">من البداية (كل التواريخ)</option></select>
+        </div>
+        <div class="f-item">
+          <label for="dateTo">إلى تاريخ:</label>
+          <select id="dateTo" dir="ltr"><option value="ALL">إلى النهاية (كل التواريخ)</option></select>
+        </div>
+        <div class="f-item">
+          <label for="branchSelect">الفرع:</label>
+          <select id="branchSelect"><option value="ALL">جميع الفروع</option></select>
+        </div>
+        <div class="f-item">
+          <label for="repSelect">مسؤول الفرع (السيلز):</label>
+          <select id="repSelect"><option value="ALL">جميع المسؤولين</option></select>
+        </div>
+        <div class="f-item">
+          <label for="dealerSelect">التاجر:</label>
+          <select id="dealerSelect"><option value="ALL">جميع التجار</option></select>
+        </div>
+        <div class="f-item">
+          <label for="statusSelect">الحالة:</label>
+          <select id="statusSelect">
+            <option value="ALL">الكل (متاحة ومنفذة)</option>
+            <option value="SOLD">منفذة فقط (Sold)</option>
+            <option value="AVAIL">متاحة فقط</option>
+            <option value="HOT">صفقات ساخنة (متاحة مع تاجر)</option>
+          </select>
+        </div>
+        <div class="f-item">
+          <label for="searchTxt">بحث سريع:</label>
+          <input type="text" id="searchTxt" placeholder="سيارة / فرع / تاجر..." />
+        </div>
+        <div class="f-item">
+          <button class="btn" id="clearFiltersBtn" style="justify-content:center;">تفريغ الفلاتر</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: KPIs -->
+    <div class="sec-title">
+      <h3>1. ملخص المؤشرات الرئيسية والأرقام المالية</h3>
+      <span>تُحدّث تلقائياً حسب الفلاتر المختارة</span>
+    </div>
+
+    <section class="kpi-grid-4">
+      <div class="kpi">
+        <div class="kpi-lbl">إجمالي السيارات الواردة</div>
+        <div class="kpi-num" id="kpiTotal">0 <span style="font-size:0.9rem;font-weight:700;">سيارة</span></div>
+        <div class="kpi-sub" id="kpiAvailSoldSub">متاحة: 0 • منفذة: 0</div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-lbl">المبيعات المنفذة (Sold)</div>
+        <div class="kpi-num" style="color:var(--green);" id="kpiSold">0 <span style="font-size:0.85rem;">(0.0%)</span></div>
+        <div class="kpi-sub" id="kpiSoldValue">إجمالي التنفيذ: 0 ج.م</div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-lbl">قيمة المخزون المتاح التقديرية</div>
+        <div class="kpi-num" style="color:var(--blue);" id="kpiStockVal">0 <span style="font-size:0.9rem;">ج.م</span></div>
+        <div class="kpi-sub" style="color:var(--amber);" id="kpiTopDealerVal">أعلى تجاري متاح: 0 ج.م</div>
+      </div>
+
+      <div class="kpi hot">
+        <div class="kpi-lbl" style="color:#fbbf24;">صفقات ساخنة (متاحة مع تاجر)</div>
+        <div class="kpi-num" style="color:#fbbf24;" id="kpiHotDeals">0 <span style="font-size:0.9rem;">صفقة</span></div>
+        <div class="kpi-sub" id="kpiSharedSoldSub">مبيعات مشتركة (0.5): 0 (0 منفذة)</div>
+      </div>
+    </section>
+
+    <section class="kpi-grid-4">
+      <div class="kpi">
+        <div class="kpi-lbl">متوسط سعر التنفيذ للصفقة</div>
+        <div class="kpi-num" style="color:var(--green);" id="kpiAvgSoldPrice">0 <span style="font-size:0.85rem;">ج.م</span></div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-lbl">متاحة بدون أعلى سعر تجاري</div>
+        <div class="kpi-num" style="color:var(--amber);" id="kpiNoTopPrice">0 <span style="font-size:0.85rem;">سيارة</span></div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-lbl">متاحة بدون أي تسعير (تقديري/تجاري)</div>
+        <div class="kpi-num" style="color:var(--red);" id="kpiNoPricing">0 <span style="font-size:0.85rem;">سيارة</span></div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-lbl">إجمالي الصفقات المشتركة (0.5)</div>
+        <div class="kpi-num" style="color:#60a5fa;" id="kpiSharedCount">0 <span style="font-size:0.85rem;">سيارة</span></div>
+      </div>
+    </section>
+
+    <!-- Section 2: Priorities & Sales Reps -->
+    <div class="sec-title">
+      <h3>2. أولويات المتابعة وأداء مسؤولي الفروع (السيلز)</h3>
+      <span>احتساب 0.5 تلقائياً في حال اشتراك فردين في السيارة</span>
+    </div>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>أولويات العمل والمتابعة الآن</h2>
+            <p>تشخيص مباشر للصفقات الساخنة ونواقص التسعير وأداء الفروع</p>
+          </div>
+        </div>
+        <div id="prioritiesList"></div>
+        <div class="card-foot-note">
+          <span>الصفوف الخضراء / Sold = منفذة</span>
+          <span id="footerSyncTxt">آخر مزامنة: -</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>KPI مسؤولي الفروع / السيلز (قاعدة 0.5)</h2>
+            <p>السيارة المشتركة بين اسمين تُحسب بـ 0.5 لكل فرد</p>
+          </div>
+          <span class="pill-badge">توزيع عادل 0.5</span>
+        </div>
+        <div class="tbl-wrap" style="max-height: 290px;">
+          <table>
+            <thead>
+              <tr>
+                <th>مسؤول الفرع (السيلز)</th>
+                <th>الوارد</th>
+                <th>المنفذ</th>
+                <th>المتاح</th>
+                <th>النسبة</th>
+                <th>قيمة التنفيذ</th>
+              </tr>
+            </thead>
+            <tbody id="repsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Branches & Dealers -->
+    <div class="sec-title">
+      <h3>3. أداء الفروع وتحليل نشاط التجار</h3>
+      <span>مقارنة كاملة بين الفروع والتجار الأكثر إغلاقاً للصفقات</span>
+    </div>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>تحليل أداء الفروع بالتفصيل</h2>
+            <p>الوارد، المنفذ، المتاح، نسبة التحويل، وقيمة التنفيذ والمخزون</p>
+          </div>
+        </div>
+        <div class="tbl-wrap" style="max-height: 310px;">
+          <table>
+            <thead>
+              <tr>
+                <th>الفرع</th>
+                <th>الوارد</th>
+                <th>المنفذ</th>
+                <th>المتاح</th>
+                <th>التحويل</th>
+                <th>قيمة التنفيذ</th>
+                <th>تقديري المتاح</th>
+              </tr>
+            </thead>
+            <tbody id="branchesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>تحليل نشاط التجار</h2>
+            <p>أكثر التجار ارتباطاً بالسيارات وإغلاقاً للصفقات</p>
+          </div>
+        </div>
+        <div class="tbl-wrap" style="max-height: 310px;">
+          <table>
+            <thead>
+              <tr>
+                <th>اسم التاجر</th>
+                <th>إجمالي السيارات</th>
+                <th>منفذة</th>
+                <th>متاحة (ساخنة)</th>
+                <th>قيمة التنفيذ</th>
+              </tr>
+            </thead>
+            <tbody id="dealersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Charts -->
+    <div class="sec-title">
+      <h3>4. الرسوم البيانية والمقارنات البصرية</h3>
+      <span>تمثيل بصري لأداء السيلز والفروع والتسعير وحالة المخزون</span>
+    </div>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <h2>أداء مسؤولي الفروع / السيلز (الوارد والمنفذ بعد قسمة 0.5)</h2>
+        </div>
+        <div class="chart-box"><canvas id="chartReps"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>السيارات الواردة والمنفذة حسب الفرع</h2>
+        </div>
+        <div class="chart-box"><canvas id="chartBranches"></canvas></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <h2>متوسط التسعير حسب الفرع (التقديري مقابل أعلى سعر تجاري)</h2>
+        </div>
+        <div class="chart-box"><canvas id="chartPricing"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>توزيع حالة المخزون (منفذة / متاحة مع تاجر / متاحة بدون تاجر / ناقصة تسعير)</h2>
+        </div>
+        <div class="chart-box"><canvas id="chartStatus"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Section 5: Detailed Cars Table -->
+    <div class="sec-title">
+      <h3>5. سجل السيارات التفصيلي الكامل</h3>
+      <span>عرض واضح لجميع الأعمدة والأسعار والحالة</span>
+    </div>
+
+    <section class="grid-full">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>جدول السيارات الواردة</h2>
+            <p>يشمل التاريخ، الفرع، السيارة، الموديل، مسؤول الفرع، الأسعار، التاجر، والحالة</p>
+          </div>
+          <span class="pill-badge" id="carsCountBadge">0 سيارة</span>
+        </div>
+        <div class="tbl-wrap" style="max-height: 440px;">
+          <table>
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>الفرع</th>
+                <th>السيارة</th>
+                <th>الموديل</th>
+                <th>مسؤول الفرع (السيلز)</th>
+                <th>السعر التقديري</th>
+                <th>أعلى تجاري</th>
+                <th>سعر التنفيذ</th>
+                <th>اسم التاجر</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="carsDetailBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Mohamed Fahmy Unsold Analysis -->
+    <div class="sec-title">
+      <h3>6. تحليل أسباب عدم الشراء (خاص بالتاجر: محمد فهمي فقط)</h3>
+      <span>يظهر فقط للسيارات غير المباعة المرتبطة بالتاجر محمد فهمي</span>
+    </div>
+
+    <section class="grid-full">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>توزيع أسباب عدم الشراء — تاجر: محمد فهمي</h2>
+            <p>ملخص النسب والأعداد للسيارات غير المنفذة المرتبطة بمحمد فهمي</p>
+          </div>
+          <span class="pill-badge" id="mfUnsoldBadge">0 سيارة</span>
+        </div>
+        <div id="mfReasonsBox"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let allCars = [];
+    let filteredCars = [];
+    let charts = {};
+    let refreshInterval = null;
+
+    function normAr(s) {
+      return String(s || "")
+        .trim()
+        .replace(/[أإآا]/g, "ا")
+        .replace(/[ىي]/g, "ي")
+        .replace(/ة/g, "ه")
+        .replace(/ؤ/g, "و")
+        .replace(/ئ/g, "ي")
+        .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+        .replace(/\s+/g, " ");
+    }
+
+    function canonicalKey(s) {
+      return normAr(s).replace(/\s+/g, "").toLowerCase();
+    }
+
+    function normRep(name) {
+      const n = normAr(name);
+      if (!n) return "";
+      if (n === "سيد" || n.includes("سيد حجازي")) return "سيد حجازى";
+      if (n === "اسلام" || n.includes("اسلام حجازي")) return "اسلام حجازي";
+      if (n === "محمد مصطفي" || n === "محمد مصطفى") return "محمد مصطفى";
+      return String(name).trim().replace(/\s+/g, " ");
+    }
+
+    function normBranch(b) {
+      const n = normAr(b);
+      if (!n) return "غير محدد";
+      if (n.includes("مدينه نصر")) return "مدينة نصر";
+      if (n.includes("مرغني") || n.includes("ميرغني")) return "الميرغني";
+      if (n.includes("غمره")) return "غمرة";
+      if (n.includes("مهندسين")) return "المهندسين";
+      if (n.includes("شيخ زايد")) return "الشيخ زايد";
+      return String(b).trim().replace(/\s+/g, " ");
+    }
+
+    function normDealer(d) {
+      const n = normAr(d);
+      if (!n) return "";
+      if (n === "محمد علي") return "محمد على";
+      if (n === "سيد" || n.includes("سيد حجازي")) return "سيد حجازى";
+      if (n === "محمد مصطفي" || n === "محمد مصطفى") return "محمد مصطفى";
+      return String(d).trim().replace(/\s+/g, " ");
+    }
+
+    function isMF(dealer) {
+      return normAr(dealer).includes("محمد فهمي");
+    }
+
+    function parseDateDDMMYYYY(str) {
+      if (!str) return null;
+      const clean = normAr(str);
+      const m = clean.match(/^(\d{1,2})[\\\/\-](\d{1,2})[\\\/\-](\d{2,4})$/);
+      if (!m) return null;
+      const d = parseInt(m[1], 10);
+      const mo = parseInt(m[2], 10) - 1;
+      let y = parseInt(m[3], 10);
+      if (y < 100) y += 2000;
+      const dt = new Date(y, mo, d, 0, 0, 0, 0);
+      return isNaN(dt.getTime()) ? null : dt;
+    }
+
+    function formatDisplayDate(str) {
+      const dt = parseDateDDMMYYYY(str);
+      if (!dt) return String(str || "").trim();
+      const dd = String(dt.getDate()).padStart(2, "0");
+      const mm = String(dt.getMonth() + 1).padStart(2, "0");
+      const yyyy = dt.getFullYear();
+      return `${dd}/${mm}/${yyyy}`;
+    }
+
+    function parseReps(repStr) {
+      const raw = String(repStr || "").trim();
+      if (!raw) return [];
+      const parts = raw
+        .split(/[\/\\,&+\-]|(?:\s+و\s+)|(?:\s+مع\s+)/)
+        .map(p => normRep(p))
+        .filter(Boolean);
+      const seen = new Set();
+      const unique = [];
+      for (const p of parts) {
+        const k = canonicalKey(p);
+        if (!seen.has(k)) {
+          seen.add(k);
+          unique.push(p);
+        }
+      }
+      return unique;
+    }
+
+    function fmtNum(n) {
+      return Math.round(Number(n) || 0).toLocaleString("en-US");
+    }
+
+    function esc(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function syncFromSheet(manual = false) {
+      const url = document.getElementById("webAppUrl").value.trim();
+      const key = document.getElementById("apiKey").value.trim();
+      const banner = document.getElementById("syncBanner");
+      const bannerTxt = document.getElementById("syncBannerText");
+
+      if (!url) {
+        banner.className = "banner-msg error";
+        bannerTxt.textContent = "يرجى إدخال رابط Web App الخاص بـ Google Apps Script.";
+        return;
+      }
+
+      if (manual) {
+        banner.className = "banner-msg";
+        bannerTxt.textContent = "جاري المزامنة الفورية مع Google Sheet...";
+      }
+
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const res = await fetch(`${url}${sep}key=${encodeURIComponent(key)}&_=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (json.status !== "ok") throw new Error(json.message || "خطأ في استجابة السكربت");
+
+        processCars(json.data || []);
+
+        const t = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        banner.className = "banner-msg";
+        bannerTxt.textContent = `✓ تمت المزامنة بنجاح! تم تحميل ${allCars.length} سيارة من الشيت.`;
+        document.getElementById("lastSyncTime").textContent = `آخر تحديث: ${t}`;
+        document.getElementById("footerSyncTxt").textContent = `آخر مزامنة: ${t}`;
+      } catch (e) {
+        banner.className = "banner-msg error";
+        bannerTxt.textContent = `تعذر الاتصال بالشيت: ${e.message}`;
+      }
+    }
+
+    function processCars(rows) {
+      allCars = rows.map((r, idx) => {
+        const sold = Boolean(r.sold);
+        const dealer = normDealer(r.dealer);
+        const mfFlag = isMF(dealer);
+        const reason = (!sold && mfFlag) ? String(r.noBuyReason || r.rawNoBuyReason || "").trim() : "";
+        const combinedRep = String(r.rep || r.branchManager || "").trim();
+        const dispDate = formatDisplayDate(r.date);
+
+        return {
+          orderIndex: idx,
+          date: dispDate,
+          dateObj: parseDateDDMMYYYY(r.date),
+          branch: normBranch(r.branch),
+          car: String(r.car || "").trim(),
+          year: String(r.year || "").trim(),
+          repRaw: combinedRep,
+          reps: parseReps(combinedRep),
+          dealer: dealer,
+          isMF: mfFlag,
+          price: Number(r.price) || 0,
+          estimatedPrice: Number(r.estimatedPrice) || 0,
+          topDealerPrice: Number(r.topDealerPrice) || 0,
+          sold: sold,
+          reason: reason
+        };
+      });
+
+      populateFilters();
+      applyFilters();
+    }
+
+    function buildUniqueSortedList(items, labelFn, keyFn, sortFn) {
+      const map = new Map();
+      items.forEach(item => {
+        const label = labelFn(item);
+        if (!label) return;
+        const k = keyFn(label);
+        if (!map.has(k)) {
+          map.set(k, { label, item });
+        }
+      });
+      const arr = [...map.values()];
+      if (sortFn) arr.sort(sortFn);
+      return arr.map(x => x.label);
+    }
+
+    function populateFilters() {
+      const fromSel = document.getElementById("dateFrom");
+      const toSel = document.getElementById("dateTo");
+      const bSel = document.getElementById("branchSelect");
+      const rSel = document.getElementById("repSelect");
+      const dSel = document.getElementById("dealerSelect");
+
+      const prevFrom = fromSel.value;
+      const prevTo = toSel.value;
+      const prevB = bSel.value;
+      const prevR = rSel.value;
+      const prevD = dSel.value;
+
+      // ترتيب التواريخ من الأقدم إلى الأحدث بناءً على آخر تاريخ مضاف في الشيت (orderIndex)
+      const dateEntries = new Map();
+      allCars.forEach(c => {
+        if (!c.date) return;
+        const k = canonicalKey(c.date);
+        const existing = dateEntries.get(k);
+        if (!existing || c.orderIndex > existing.orderIndex) {
+          dateEntries.set(k, { label: c.date, orderIndex: c.orderIndex });
+        }
+      });
+      const orderedDates = [...dateEntries.values()]
+        .sort((a, b) => a.orderIndex - b.orderIndex)
+        .map(d => d.label);
+
+      const branches = buildUniqueSortedList(
+        allCars.map(c => c.branch),
+        x => x,
+        canonicalKey,
+        (a, b) => a.label.localeCompare(b.label, "ar")
+      );
+
+      const reps = buildUniqueSortedList(
+        allCars.flatMap(c => c.reps),
+        x => x,
+        canonicalKey,
+        (a, b) => a.label.localeCompare(b.label, "ar")
+      );
+
+      const dealers = buildUniqueSortedList(
+        allCars.map(c => c.dealer),
+        x => x,
+        canonicalKey,
+        (a, b) => a.label.localeCompare(b.label, "ar")
+      );
+
+      fromSel.innerHTML = `<option value="ALL">من البداية (كل التواريخ)</option>` + orderedDates.map(dt => `<option value="${esc(dt)}">${esc(dt)}</option>`).join("");
+      toSel.innerHTML = `<option value="ALL">إلى النهاية (كل التواريخ)</option>` + orderedDates.map(dt => `<option value="${esc(dt)}">${esc(dt)}</option>`).join("");
+
+      bSel.innerHTML = `<option value="ALL">جميع الفروع</option>` + branches.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join("");
+      rSel.innerHTML = `<option value="ALL">جميع المسؤولين</option>` + reps.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join("");
+      dSel.innerHTML = `<option value="ALL">جميع التجار</option>` + dealers.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
+
+      if ([...fromSel.options].some(o => o.value === prevFrom)) fromSel.value = prevFrom;
+      if ([...toSel.options].some(o => o.value === prevTo)) toSel.value = prevTo;
+      if ([...bSel.options].some(o => o.value === prevB)) bSel.value = prevB;
+      if ([...rSel.options].some(o => o.value === prevR)) rSel.value = prevR;
+      if ([...dSel.options].some(o => o.value === prevD)) dSel.value = prevD;
+
+      refreshGlassDropdowns();
+    }
+
+    function applyFilters() {
+      const fromVal = document.getElementById("dateFrom").value;
+      const toVal = document.getElementById("dateTo").value;
+      const fromIdx = fromVal !== "ALL" ? allCars.findIndex(c => canonicalKey(c.date) === canonicalKey(fromVal)) : -1;
+      const toIdx = toVal !== "ALL" ? [...allCars].map((c, i) => ({ c, i })).reverse().find(x => canonicalKey(x.c.date) === canonicalKey(toVal))?.i ?? -1 : -1;
+
+      const bVal = document.getElementById("branchSelect").value;
+      const rVal = document.getElementById("repSelect").value;
+      const dVal = document.getElementById("dealerSelect").value;
+      const stVal = document.getElementById("statusSelect").value;
+      const q = normAr(document.getElementById("searchTxt").value);
+
+      filteredCars = allCars.filter(c => {
+        if (fromIdx >= 0 && c.orderIndex < fromIdx) return false;
+        if (toIdx >= 0 && c.orderIndex > toIdx) return false;
+        if (bVal !== "ALL" && canonicalKey(c.branch) !== canonicalKey(bVal)) return false;
+        if (rVal !== "ALL" && !c.reps.some(rep => canonicalKey(rep) === canonicalKey(rVal))) return false;
+        if (dVal !== "ALL" && canonicalKey(c.dealer) !== canonicalKey(dVal)) return false;
+        if (stVal === "SOLD" && !c.sold) return false;
+        if (stVal === "AVAIL" && c.sold) return false;
+        if (stVal === "HOT" && (c.sold || !c.dealer)) return false;
+        if (q) {
+          const blob = normAr(`${c.car} ${c.year} ${c.branch} ${c.repRaw} ${c.dealer} ${c.reason} ${c.date}`);
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+
+      renderAll();
+    }
+
+    function renderAll() {
+      const total = filteredCars.length;
+      const soldList = filteredCars.filter(c => c.sold);
+      const availList = filteredCars.filter(c => !c.sold);
+
+      const soldCount = soldList.length;
+      const availCount = availList.length;
+      const soldPct = total > 0 ? ((soldCount / total) * 100).toFixed(1) : "0.0";
+
+      const soldVal = soldList.reduce((s, c) => s + (c.price || c.topDealerPrice || c.estimatedPrice || 0), 0);
+      const stockEstVal = availList.reduce((s, c) => s + (c.estimatedPrice || c.topDealerPrice || 0), 0);
+      const topDealerAvailVal = availList.reduce((s, c) => s + (c.topDealerPrice || 0), 0);
+
+      const hotDeals = availList.filter(c => c.dealer !== "");
+      const sharedCars = filteredCars.filter(c => c.reps.length >= 2);
+      const sharedSold = sharedCars.filter(c => c.sold).length;
+
+      const avgSoldPrice = soldCount > 0 ? soldVal / soldCount : 0;
+      const noTopPrice = availList.filter(c => !c.topDealerPrice).length;
+      const noPricing = availList.filter(c => !c.topDealerPrice && !c.estimatedPrice).length;
+
+      document.getElementById("kpiTotal").innerHTML = `${fmtNum(total)} <span style="font-size:0.9rem;font-weight:700;">سيارة</span>`;
+      document.getElementById("kpiAvailSoldSub").textContent = `متاحة: ${fmtNum(availCount)} • منفذة: ${fmtNum(soldCount)}`;
+
+      document.getElementById("kpiSold").innerHTML = `${fmtNum(soldCount)} <span style="font-size:0.85rem;">(${soldPct}%)</span>`;
+      document.getElementById("kpiSoldValue").textContent = `إجمالي التنفيذ: ${fmtNum(soldVal)} ج.م`;
+
+      document.getElementById("kpiStockVal").innerHTML = `${fmtNum(stockEstVal)} <span style="font-size:0.9rem;">ج.م</span>`;
+      document.getElementById("kpiTopDealerVal").textContent = `أعلى تجاري متاح: ${fmtNum(topDealerAvailVal)} ج.م`;
+
+      document.getElementById("kpiHotDeals").innerHTML = `${fmtNum(hotDeals.length)} <span style="font-size:0.9rem;">صفقة</span>`;
+      document.getElementById("kpiSharedSoldSub").textContent = `مبيعات مشتركة (0.5): ${fmtNum(sharedCars.length)} (${fmtNum(sharedSold)} منفذة)`;
+
+      document.getElementById("kpiAvgSoldPrice").innerHTML = `${fmtNum(avgSoldPrice)} <span style="font-size:0.85rem;">ج.م</span>`;
+      document.getElementById("kpiNoTopPrice").innerHTML = `${fmtNum(noTopPrice)} <span style="font-size:0.85rem;">سيارة</span>`;
+      document.getElementById("kpiNoPricing").innerHTML = `${fmtNum(noPricing)} <span style="font-size:0.85rem;">سيارة</span>`;
+      document.getElementById("kpiSharedCount").innerHTML = `${fmtNum(sharedCars.length)} <span style="font-size:0.85rem;">سيارة</span>`;
+
+      const branchStats = {};
+      filteredCars.forEach(c => {
+        const bk = canonicalKey(c.branch);
+        if (!branchStats[bk]) {
+          branchStats[bk] = { name: c.branch, total: 0, sold: 0, avail: 0, soldVal: 0, stockVal: 0, estSum: 0, estCnt: 0, topSum: 0, topCnt: 0 };
+        }
+        const b = branchStats[bk];
+        b.total += 1;
+        const val = c.price || c.topDealerPrice || c.estimatedPrice || 0;
+        if (c.sold) {
+          b.sold += 1;
+          b.soldVal += val;
+        } else {
+          b.avail += 1;
+          b.stockVal += (c.estimatedPrice || c.topDealerPrice || 0);
+        }
+        if (c.estimatedPrice > 0) { b.estSum += c.estimatedPrice; b.estCnt += 1; }
+        if (c.topDealerPrice > 0) { b.topSum += c.topDealerPrice; b.topCnt += 1; }
+      });
+
+      const branchArr = Object.values(branchStats).sort((a, b) => b.total - a.total);
+      const lowestBranch = [...branchArr].sort((a, b) => a.sold - b.sold || b.total - a.total)[0];
+
+      document.getElementById("prioritiesList").innerHTML = `
+        <div class="priority-item p-amber">1. متابعة الصفقات الساخنة: يوجد ${fmtNum(hotDeals.length)} سيارة متاحة مرتبطة بتاجر وجاهزة للتفاوض والإغلاق.</div>
+        <div class="priority-item p-blue">2. استكمال التسعير: هناك ${fmtNum(noTopPrice)} سيارة متاحة بدون أعلى سعر تجاري (منها ${fmtNum(noPricing)} بدون أي تسعير).</div>
+        <div class="priority-item p-purple">3. دعم الفرع الأقل تنفيذاً: فرع ${esc(lowestBranch ? lowestBranch.name : "-")} سجل ${lowestBranch ? lowestBranch.sold : 0} منفذة من أصل ${lowestBranch ? lowestBranch.total : 0} واردة.</div>
+      `;
+
+      const repMap = {};
+      filteredCars.forEach(c => {
+        if (!c.reps.length) return;
+        const w = c.reps.length >= 2 ? 0.5 : 1.0;
+        const val = c.price || c.topDealerPrice || c.estimatedPrice || 0;
+        c.reps.forEach(rep => {
+          const rk = canonicalKey(rep);
+          if (!repMap[rk]) {
+            repMap[rk] = { name: rep, inbound: 0, sold: 0, avail: 0, soldVal: 0, sharedCount: 0 };
+          }
+          repMap[rk].inbound += w;
+          if (c.reps.length >= 2) repMap[rk].sharedCount += 1;
+          if (c.sold) {
+            repMap[rk].sold += w;
+            repMap[rk].soldVal += val * w;
+          } else {
+            repMap[rk].avail += w;
+          }
+        });
+      });
+
+      const repArr = Object.values(repMap).sort((a, b) => b.sold - a.sold || b.inbound - a.inbound);
+      document.getElementById("repsTableBody").innerHTML = repArr.length ? repArr.map(r => {
+        const pct = r.inbound > 0 ? ((r.sold / r.inbound) * 100).toFixed(1) : "0.0";
+        const badge = r.sharedCount > 0 ? `<span class="shared-tag">${r.sharedCount} مشتركة</span>` : "";
+        return `
+          <tr>
+            <td><strong>${esc(r.name)}</strong>${badge}</td>
+            <td style="color:#60a5fa;font-weight:700;">${r.inbound}</td>
+            <td style="color:var(--green);font-weight:700;">${r.sold}</td>
+            <td>${r.avail}</td>
+            <td style="color:var(--amber);font-weight:700;">${pct}%</td>
+            <td style="font-weight:700;">${fmtNum(r.soldVal)} ج.م</td>
+          </tr>
+        `;
+      }).join("") : `<tr><td colspan="6" class="empty-td">لا توجد بيانات مسؤولي فروع / سيلز.</td></tr>`;
+
+      const dealerMap = {};
+      filteredCars.forEach(c => {
+        if (!c.dealer) return;
+        const dk = canonicalKey(c.dealer);
+        if (!dealerMap[dk]) {
+          dealerMap[dk] = { name: c.dealer, total: 0, sold: 0, hot: 0, soldVal: 0 };
+        }
+        const d = dealerMap[dk];
+        d.total += 1;
+        const val = c.price || c.topDealerPrice || c.estimatedPrice || 0;
+        if (c.sold) {
+          d.sold += 1;
+          d.soldVal += val;
+        } else {
+          d.hot += 1;
+        }
+      });
+
+      const dealerArr = Object.values(dealerMap).sort((a, b) => b.sold - a.sold || b.total - a.total);
+      document.getElementById("dealersTableBody").innerHTML = dealerArr.length ? dealerArr.map(d => `
+        <tr>
+          <td><strong>${esc(d.name)}</strong></td>
+          <td style="color:#60a5fa;font-weight:700;">${d.total}</td>
+          <td style="color:var(--green);font-weight:700;">${d.sold}</td>
+          <td style="color:var(--amber);font-weight:700;">${d.hot}</td>
+          <td style="font-weight:700;">${fmtNum(d.soldVal)} ج.م</td>
+        </tr>
+      `).join("") : `<tr><td colspan="5" class="empty-td">لا توجد بيانات تجار.</td></tr>`;
+
+      document.getElementById("branchesTableBody").innerHTML = branchArr.length ? branchArr.map(b => {
+        const rate = b.total > 0 ? ((b.sold / b.total) * 100).toFixed(1) : "0.0";
+        return `
+          <tr>
+            <td><strong style="color:#60a5fa;">${esc(b.name)}</strong></td>
+            <td>${b.total}</td>
+            <td style="color:var(--green);font-weight:700;">${b.sold}</td>
+            <td style="color:var(--amber);font-weight:700;">${b.avail}</td>
+            <td style="font-weight:700;">${rate}%</td>
+            <td style="color:var(--green);font-weight:700;">${fmtNum(b.soldVal)} ج.م</td>
+            <td>${fmtNum(b.stockVal)} ج.م</td>
+          </tr>
+        `;
+      }).join("") : `<tr><td colspan="7" class="empty-td">لا توجد بيانات فروع.</td></tr>`;
+
+      const mfUnsold = filteredCars.filter(c => !c.sold && c.isMF);
+      document.getElementById("mfUnsoldBadge").textContent = `${mfUnsold.length} سيارة`;
+      const reasonMap = {};
+      mfUnsold.forEach(c => {
+        const k = c.reason || "لم يُسجل سبب بعد";
+        reasonMap[k] = (reasonMap[k] || 0) + 1;
+      });
+      const reasonArr = Object.entries(reasonMap).sort((a, b) => b[1] - a[1]);
+      document.getElementById("mfReasonsBox").innerHTML = mfUnsold.length ? `<div class="mf-reasons-grid">` + reasonArr.map(([reason, cnt]) => {
+        const p = Math.round((cnt / mfUnsold.length) * 100);
+        return `
+          <div class="mf-reason-row">
+            <div class="mf-reason-top">
+              <span>${esc(reason)}</span>
+              <span>${cnt} سيارة (${p}%)</span>
+            </div>
+            <div class="mf-bar-bg"><div class="mf-bar-fill" style="width:${p}%"></div></div>
+          </div>
+        `;
+      }).join("") + `</div>` : `<div class="empty-td">لا توجد سيارات غير مباعة مرتبطة بالتاجر محمد فهمي في الفلتر الحالي.</div>`;
+
+      document.getElementById("carsCountBadge").textContent = `${filteredCars.length} سيارة`;
+      document.getElementById("carsDetailBody").innerHTML = filteredCars.length ? filteredCars.map(c => `
+        <tr class="${c.sold ? "row-sold" : ""}">
+          <td dir="ltr" style="text-align:right;">${esc(c.date || "-")}</td>
+          <td>${esc(c.branch)}</td>
+          <td><strong>${esc(c.car || "-")}</strong></td>
+          <td>${esc(c.year || "-")}</td>
+          <td>${esc(c.reps.join(" / ") || c.repRaw || "-")}</td>
+          <td>${c.estimatedPrice ? fmtNum(c.estimatedPrice) + " ج.م" : "-"}</td>
+          <td>${c.topDealerPrice ? fmtNum(c.topDealerPrice) + " ج.م" : "-"}</td>
+          <td style="color:var(--green);font-weight:700;">${c.price ? fmtNum(c.price) + " ج.م" : "-"}</td>
+          <td>${esc(c.dealer || "-")}</td>
+          <td>${c.sold ? `<span class="status-pill status-sold">منفذة (Sold)</span>` : `<span class="status-pill status-avail">متاحة</span>`}</td>
+        </tr>
+      `).join("") : `<tr><td colspan="10" class="empty-td">لا توجد سيارات مطابقة.</td></tr>`;
+
+      renderCharts(repArr, branchArr, availList, soldCount);
+    }
+
+    function renderCharts(repArr, branchArr, availList, soldCount) {
+      const tickColor = "#94a3b8";
+
+      if (charts.reps) charts.reps.destroy();
+      charts.reps = new Chart(document.getElementById("chartReps").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: repArr.slice(0, 8).map(r => r.name),
+          datasets: [
+            { label: "الوارد (0.5)", data: repArr.slice(0, 8).map(r => r.inbound), backgroundColor: "#6366f1", borderRadius: 5 },
+            { label: "المنفذ (0.5)", data: repArr.slice(0, 8).map(r => r.sold), backgroundColor: "#10b981", borderRadius: 5 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: tickColor, font: { family: "Cairo" } } } },
+          scales: {
+            x: { ticks: { color: tickColor, font: { family: "Cairo" } }, grid: { display: false } },
+            y: { ticks: { color: tickColor }, grid: { color: "rgba(255,255,255,0.06)" } }
+          }
+        }
+      });
+
+      if (charts.branches) charts.branches.destroy();
+      charts.branches = new Chart(document.getElementById("chartBranches").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: branchArr.map(b => b.name),
+          datasets: [
+            { label: "الوارد", data: branchArr.map(b => b.total), backgroundColor: "#0ea5e9", borderRadius: 5 },
+            { label: "المنفذ", data: branchArr.map(b => b.sold), backgroundColor: "#10b981", borderRadius: 5 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: tickColor, font: { family: "Cairo" } } } },
+          scales: {
+            x: { ticks: { color: tickColor, font: { family: "Cairo" } }, grid: { display: false } },
+            y: { ticks: { color: tickColor }, grid: { color: "rgba(255,255,255,0.06)" } }
+          }
+        }
+      });
+
+      if (charts.pricing) charts.pricing.destroy();
+      charts.pricing = new Chart(document.getElementById("chartPricing").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: branchArr.map(b => b.name),
+          datasets: [
+            {
+              label: "متوسط التقديري",
+              data: branchArr.map(b => b.estCnt ? Math.round(b.estSum / b.estCnt) : 0),
+              backgroundColor: "#0284c7",
+              borderRadius: 5
+            },
+            {
+              label: "متوسط أعلى تجاري",
+              data: branchArr.map(b => b.topCnt ? Math.round(b.topSum / b.topCnt) : 0),
+              backgroundColor: "#d97706",
+              borderRadius: 5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: tickColor, font: { family: "Cairo" } } } },
+          scales: {
+            x: { ticks: { color: tickColor, font: { family: "Cairo" } }, grid: { display: false } },
+            y: { ticks: { color: tickColor }, grid: { color: "rgba(255,255,255,0.06)" } }
+          }
+        }
+      });
+
+      const hotCount = availList.filter(c => c.dealer !== "").length;
+      const noPricingCount = availList.filter(c => !c.topDealerPrice && !c.estimatedPrice).length;
+      const availNoDealer = availList.filter(c => c.dealer === "" && (c.topDealerPrice || c.estimatedPrice)).length;
+
+      if (charts.status) charts.status.destroy();
+      charts.status = new Chart(document.getElementById("chartStatus").getContext("2d"), {
+        type: "doughnut",
+        data: {
+          labels: ["ناقصة تسعير", "متاحة بدون تاجر", "صفقات ساخنة (مع تاجر)", "منفذة (Sold)"],
+          datasets: [{
+            data: [noPricingCount, availNoDealer, hotCount, soldCount],
+            backgroundColor: ["#e11d48", "#0284c7", "#d97706", "#10b981"],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "58%",
+          plugins: { legend: { labels: { color: tickColor, font: { family: "Cairo" } } } }
+        }
+      });
+    }
+
+    function exportCSV() {
+      if (!filteredCars.length) return;
+      const cols = ["التاريخ", "الفرع", "السيارة", "الموديل", "مسؤول الفرع", "التقديري", "أعلى تجاري", "سعر التنفيذ", "التاجر", "الحالة", "سبب عدم الشراء (محمد فهمي)"];
+      const rows = filteredCars.map(c => [
+        c.date, c.branch, c.car, c.year, c.reps.join(" / ") || c.repRaw,
+        c.estimatedPrice, c.topDealerPrice, c.price, c.dealer,
+        c.sold ? "منفذة" : "متاحة", c.reason
+      ]);
+      const csv = "\uFEFF" + [cols, ...rows].map(r => r.map(x => `"${String(x || "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "MF_Dashboard_Report.csv";
+      a.click();
+    }
+
+    function handleCsvUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = reader.result.split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 2) return;
+        const headers = lines[0].split(",").map(h => h.replace(/^"|"$/g, "").trim());
+        const idx = (names) => headers.findIndex(h => names.some(n => normAr(h).includes(normAr(n))));
+        const iDate = idx(["التاريخ", "date"]);
+        const iBranch = idx(["الفرع", "branch"]);
+        const iCar = idx(["السيارة", "car"]);
+        const iYear = idx(["الموديل", "السنة", "year"]);
+        const iRep = idx(["مسؤول الفرع", "السيلز", "المسؤول", "rep"]);
+        const iDealer = idx(["اسم التاجر", "التاجر", "dealer"]);
+        const iReason = idx(["سبب عدم الشراء", "عدم الشراء", "reason"]);
+        const iPrice = idx(["سعر التنفيذ", "السعر", "price"]);
+
+        const parsed = lines.slice(1).map(line => {
+          const cols = line.split(",").map(v => v.replace(/^"|"$/g, "").trim());
+          return {
+            date: iDate >= 0 ? cols[iDate] : "",
+            branch: iBranch >= 0 ? cols[iBranch] : "",
+            car: iCar >= 0 ? cols[iCar] : "",
+            year: iYear >= 0 ? cols[iYear] : "",
+            rep: iRep >= 0 ? cols[iRep] : "",
+            dealer: iDealer >= 0 ? cols[iDealer] : "",
+            price: iPrice >= 0 ? cols[iPrice] : 0,
+            sold: false,
+            noBuyReason: iReason >= 0 ? cols[iReason] : ""
+          };
+        });
+        processCars(parsed);
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    function setupAutoRefresh() {
+      if (refreshInterval) clearInterval(refreshInterval);
+      if (document.getElementById("autoRefreshChk").checked) {
+        refreshInterval = setInterval(() => syncFromSheet(false), 30000);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedUrl = localStorage.getItem("mf_sheet_url_v2");
+      const savedKey = localStorage.getItem("mf_sheet_key_v2");
+      if (savedUrl) document.getElementById("webAppUrl").value = savedUrl;
+      if (savedKey) document.getElementById("apiKey").value = savedKey;
+
+      document.getElementById("syncBtn").addEventListener("click", () => {
+        localStorage.setItem("mf_sheet_url_v2", document.getElementById("webAppUrl").value.trim());
+        localStorage.setItem("mf_sheet_key_v2", document.getElementById("apiKey").value.trim());
+        initGlassDropdowns();
+            syncFromSheet(true);
+      });
+
+      document.getElementById("autoRefreshChk").addEventListener("change", setupAutoRefresh);
+      document.getElementById("exportCsvBtn").addEventListener("click", exportCSV);
+      document.getElementById("csvUploadInput").addEventListener("change", handleCsvUpload);
+      document.getElementById("themeBtn").addEventListener("click", () => document.body.classList.toggle("light-mode"));
+
+      document.getElementById("addCarBtn").addEventListener("click", () => {
+        const url = document.getElementById("webAppUrl").value.trim().replace(/\/exec$/, "");
+        if (url) window.open(url, "_blank");
+      });
+
+      ["dateFrom", "dateTo", "branchSelect", "repSelect", "dealerSelect", "statusSelect", "searchTxt"].forEach(id => {
+        document.getElementById(id).addEventListener("input", applyFilters);
+        document.getElementById(id).addEventListener("change", applyFilters);
+      });
+
+      document.getElementById("clearFiltersBtn").addEventListener("click", () => {
+        document.getElementById("dateFrom").value = "ALL";
+        document.getElementById("dateTo").value = "ALL";
+        document.getElementById("branchSelect").value = "ALL";
+        document.getElementById("repSelect").value = "ALL";
+        document.getElementById("dealerSelect").value = "ALL";
+        document.getElementById("statusSelect").value = "ALL";
+        document.getElementById("searchTxt").value = "";
+        applyFilters();
+      });
+
+      syncFromSheet(true);
+      setupAutoRefresh();
+    });
+
+    const glassMenuPortal = document.createElement("div");
+    glassMenuPortal.className = "glass-dd-menu";
+    document.body.appendChild(glassMenuPortal);
+    let activeGlassSelect = null;
+    let activeGlassWrapper = null;
+
+    function closeGlassDropdown() {
+      if (activeGlassWrapper) activeGlassWrapper.classList.remove("open");
+      glassMenuPortal.classList.remove("open");
+      glassMenuPortal.style.display = "none";
+      activeGlassSelect = null;
+      activeGlassWrapper = null;
+    }
+
+    function openGlassDropdownFor(selectEl, wrapperEl, btnEl) {
+      if (activeGlassSelect === selectEl) {
+        closeGlassDropdown();
+        return;
+      }
+      closeGlassDropdown();
+      activeGlassSelect = selectEl;
+      activeGlassWrapper = wrapperEl;
+      wrapperEl.classList.add("open");
+
+      glassMenuPortal.innerHTML = [...selectEl.options].map(opt => {
+        const isAct = opt.value === selectEl.value;
+        return `<div class="glass-dd-item ${isAct ? "active" : ""}" data-val="${esc(opt.value)}"><span>${esc(opt.textContent)}</span>${isAct ? "<span>✓</span>" : ""}</div>`;
+      }).join("");
+
+      glassMenuPortal.querySelectorAll(".glass-dd-item").forEach(item => {
+        item.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          selectEl.value = item.getAttribute("data-val");
+          selectEl.dispatchEvent(new Event("change", { bubbles: true }));
+          refreshGlassDropdowns();
+          closeGlassDropdown();
+        });
+      });
+
+      const rect = btnEl.getBoundingClientRect();
+      const menuW = Math.max(rect.width, 200);
+      glassMenuPortal.style.width = `${menuW}px`;
+      glassMenuPortal.style.display = "block";
+      const menuH = Math.min(glassMenuPortal.offsetHeight || 220, 270);
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const topPos = spaceBelow < menuH + 12 && rect.top > menuH + 12
+        ? Math.max(8, rect.top - menuH - 6)
+        : Math.min(window.innerHeight - menuH - 8, rect.bottom + 6);
+      const leftPos = Math.max(8, Math.min(window.innerWidth - menuW - 8, rect.left));
+      glassMenuPortal.style.top = `${topPos}px`;
+      glassMenuPortal.style.left = `${leftPos}px`;
+    }
+
+    function initGlassDropdowns() {
+      const ids = ["dateFrom", "dateTo", "branchSelect", "repSelect", "dealerSelect", "statusSelect"];
+      ids.forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel || sel.dataset.glassInit) return;
+        sel.dataset.glassInit = "1";
+        sel.style.display = "none";
+
+        const wrap = document.createElement("div");
+        wrap.className = "glass-dd";
+        wrap.dataset.forId = id;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "glass-dd-btn";
+        if (id === "dateFrom" || id === "dateTo") btn.setAttribute("dir", "ltr");
+
+        const lblSpan = document.createElement("span");
+        lblSpan.className = "glass-dd-label";
+        const arrowSpan = document.createElement("span");
+        arrowSpan.textContent = "▾";
+        arrowSpan.style.opacity = "0.75";
+
+        btn.appendChild(lblSpan);
+        btn.appendChild(arrowSpan);
+        wrap.appendChild(btn);
+        sel.parentNode.insertBefore(wrap, sel);
+
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openGlassDropdownFor(sel, wrap, btn);
+        });
+
+        sel.addEventListener("change", () => refreshGlassDropdowns());
+      });
+
+      document.addEventListener("click", () => closeGlassDropdown());
+      window.addEventListener("scroll", () => closeGlassDropdown(), true);
+      window.addEventListener("resize", () => closeGlassDropdown());
+      refreshGlassDropdowns();
+    }
+
+    function refreshGlassDropdowns() {
+      const ids = ["dateFrom", "dateTo", "branchSelect", "repSelect", "dealerSelect", "statusSelect"];
+      ids.forEach(id => {
+        const sel = document.getElementById(id);
+        const wrap = document.querySelector(`.glass-dd[data-for-id="${id}"]`);
+        if (!sel || !wrap) return;
+        const chosen = sel.options[sel.selectedIndex];
+        const lbl = wrap.querySelector(".glass-dd-label");
+        if (lbl) lbl.textContent = chosen ? chosen.textContent : "";
+      });
+    }
+
+  </script>
+</body>
+</html>
